@@ -120,3 +120,38 @@ def test_cli_check_sarif_file_export(tmp_path: Path):
     sarif_data = json.loads(sarif_output.read_text(encoding="utf-8"))
     assert sarif_data["version"] == "2.1.0"
     assert sarif_data["runs"][0]["tool"]["driver"]["name"] == "CodeDNA Gatekeeper"
+
+
+def test_cli_check_explicit_flags_override_config(tmp_path: Path):
+    """Explicit CLI flags matching defaults still override codedna.toml gate settings."""
+    import git
+
+    repo = git.Repo.init(tmp_path)
+    (tmp_path / "codedna.toml").write_text(
+        '[gate]\nmin_health = "Healthy"\nfail_on_secrets = false\nfail_on_circular = true\n',
+        encoding="utf-8",
+    )
+    (tmp_path / "app.py").write_text(
+        'API_KEY = "sk-proj-abc123456789012345678901234567890"\n',
+        encoding="utf-8",
+    )
+    repo.index.add(["codedna.toml", "app.py"])
+    repo.index.commit("initial")
+
+    runner = CliRunner()
+    # Explicit --fail-on-secrets must override fail_on_secrets = false in codedna.toml
+    result = runner.invoke(
+        main,
+        ["check", str(tmp_path), "--min-health", "Critical", "--max-critical-smells", "10", "--fail-on-secrets", "--no-fail-on-circular"],
+    )
+    assert result.exit_code == 1
+    assert "DNA-SEC-001" in result.output
+    assert "FAIL" in result.output
+
+    # Explicit --no-fail-on-secrets and --no-fail-on-circular and --min-health Fair override config
+    result_pass = runner.invoke(
+        main,
+        ["check", str(tmp_path), "--min-health", "Critical", "--max-critical-smells", "10", "--no-fail-on-secrets", "--no-fail-on-circular"],
+    )
+    assert result_pass.exit_code == 0
+    assert "PASSED" in result_pass.output

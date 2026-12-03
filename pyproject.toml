@@ -53,7 +53,7 @@ Homepage = "https://github.com/shenald-dev/codedna"
 Documentation = "https://github.com/shenald-dev/codedna#readme"
 Repository = "https://github.com/shenald-dev/codedna"
 Issues = "https://github.com/shenald-dev/codedna/issues"
-Changelog = "https://github.com/shenald-dev/codedna/blob/main/CHANGELOG.md"
+Changelog = "https://github.com/shenald-dev/codedna/blob/master/CHANGELOG.md"
 
 [tool.setuptools.packages.find]
 include = ["codedna*"]

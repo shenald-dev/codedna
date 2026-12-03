@@ -47,3 +47,17 @@ def test_large_file_skip(tmp_path, monkeypatch):
     # Clean up by reloading without the env var
     monkeypatch.delenv("CODEDNA_MAX_FILE_SIZE", raising=False)
     importlib.reload(codedna.analyzers.dependency_mapper)
+
+
+def test_complexity_analyzer_invalid_max_file_size(monkeypatch):
+    """Test that invalid CODEDNA_MAX_FILE_SIZE falls back safely to 5MB in ComplexityAnalyzer."""
+    import importlib
+
+    monkeypatch.setenv("CODEDNA_MAX_FILE_SIZE", "not-an-int")
+    import codedna.analyzers.complexity_analyzer
+    importlib.reload(codedna.analyzers.complexity_analyzer)
+
+    assert codedna.analyzers.complexity_analyzer.MAX_FILE_SIZE == 5 * 1024 * 1024
+
+    monkeypatch.delenv("CODEDNA_MAX_FILE_SIZE", raising=False)
+    importlib.reload(codedna.analyzers.complexity_analyzer)

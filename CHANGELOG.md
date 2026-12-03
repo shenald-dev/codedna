@@ -3,6 +3,11 @@
 All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
+### Fixed
+- Guard `CODEDNA_MAX_FILE_SIZE` parsing in `ComplexityAnalyzer` against invalid non-integer values with a 5MB fallback.
+- Honor explicit CLI policy overrides in `codedna check` even when they match CLI default values over `codedna.toml`.
+- Fix broken `Changelog` URL in `pyproject.toml` (`main` -> `master`) and update CI example in `README.md` to install `codedna-analyzer`.
+
 ### Security
 - Upgrade anyio to 4.16.0 in uv.lock to remediate CVEs PYSEC-2026-4024 and PYSEC-2026-4025.
 

@@ -319,7 +319,7 @@ jobs:
           python-version: '3.11'
 
       - name: Install CodeDNA
-        run: pip install codedna
+        run: pip install codedna-analyzer
 
       - name: Run CodeDNA Gatekeeper & SARIF Export
         run: codedna check . --format sarif --output codedna.sarif

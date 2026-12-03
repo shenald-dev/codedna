@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ast
+import logging
 import math
 import os
 import re
@@ -15,7 +16,11 @@ from .language_detector import IGNORE_DIRS
 if TYPE_CHECKING:
     from codedna.config import CodeDNAConfig
 
-MAX_FILE_SIZE = int(os.environ.get("CODEDNA_MAX_FILE_SIZE", 5 * 1024 * 1024))
+try:
+    MAX_FILE_SIZE = int(os.environ.get("CODEDNA_MAX_FILE_SIZE", 5 * 1024 * 1024))
+except ValueError:
+    logging.getLogger(__name__).warning("Invalid CODEDNA_MAX_FILE_SIZE value. Using default 5MB.")
+    MAX_FILE_SIZE = 5 * 1024 * 1024
 
 # Heuristic patterns for non-Python languages (anchored to prevent ReDoS)
 FUNC_PATTERNS = {

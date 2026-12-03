@@ -518,11 +518,19 @@ def check(
         cfg = load_config(repo_dir)
         gate_cfg = cfg.gate
 
-        resolved_min_health = min_health if min_health != "Fair" else (gate_cfg.min_health or min_health)
-        resolved_max_smells = max_smells if max_smells is not None else gate_cfg.max_smells
-        resolved_max_crit = max_critical_smells if max_critical_smells != 0 else gate_cfg.max_critical_smells
-        resolved_fail_secrets = fail_on_secrets if not fail_on_secrets else gate_cfg.fail_on_secrets
-        resolved_fail_circular = fail_on_circular if fail_on_circular else gate_cfg.fail_on_circular
+        ctx = click.get_current_context(silent=True)
+
+        def _from_cli(param_name: str) -> bool:
+            return (
+                ctx is not None
+                and ctx.get_parameter_source(param_name) == click.core.ParameterSource.COMMANDLINE
+            )
+
+        resolved_min_health = min_health if _from_cli("min_health") else (gate_cfg.min_health or min_health)
+        resolved_max_smells = max_smells if _from_cli("max_smells") else gate_cfg.max_smells
+        resolved_max_crit = max_critical_smells if _from_cli("max_critical_smells") else gate_cfg.max_critical_smells
+        resolved_fail_secrets = fail_on_secrets if _from_cli("fail_on_secrets") else gate_cfg.fail_on_secrets
+        resolved_fail_circular = fail_on_circular if _from_cli("fail_on_circular") else gate_cfg.fail_on_circular
 
         gatekeeper = Gatekeeper(
             min_health=resolved_min_health,
